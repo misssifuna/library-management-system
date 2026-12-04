@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import * as bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 
@@ -93,6 +95,33 @@ async function main() {
     }
   }
 
+    // Create or update the Librarian account
+  const librarianName = process.env.LIBRARIAN_NAME;
+  const librarianEmail = process.env.LIBRARIAN_EMAIL;
+  const librarianPassword = process.env.LIBRARIAN_PASSWORD;
+
+  if (!librarianName || !librarianEmail || !librarianPassword) {
+    throw new Error('Missing Librarian environment variables.');
+  }
+
+  const hashedPassword = await bcrypt.hash(librarianPassword, 12);
+
+  await prisma.user.upsert({
+    where: { email: librarianEmail },
+    update: {
+      name: librarianName,
+      password: hashedPassword,
+      role: 'LIBRARIAN',
+    },
+    create: {
+      name: librarianName,
+      email: librarianEmail,
+      password: hashedPassword,
+      role: 'LIBRARIAN',
+    },
+  });
+
+  console.log('Librarian account seeded successfully.');
   console.log(`Seeded ${genres.length} genres and ${books.length} books.`);
 }
 

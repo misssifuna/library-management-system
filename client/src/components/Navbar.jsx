@@ -36,7 +36,7 @@ export default function Navbar() {
         </Link>
         <nav className="site-nav" aria-label="Main navigation">
           <NavLink to="/" className="nav-link">Browse books</NavLink>
-          <span className="reading-count" aria-live="polite">Reading list <strong>{readingList.length}</strong></span>
+          <NavLink to="/reading-list" className="nav-link reading-count" aria-label={`Reading list, ${readingList.length} saved books`} aria-live="polite">Reading list <strong>{readingList.length}</strong></NavLink>
           <NavLink to="/booking" className="nav-link">Book a space</NavLink>
           {user ? <>
             <span className="nav-user">Hi, {user.name?.split(' ')[0] || 'reader'}</span>

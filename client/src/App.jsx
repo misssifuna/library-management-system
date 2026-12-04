@@ -1,6 +1,12 @@
 import { Link, Route, Routes } from 'react-router-dom';
-import HomePage from './pages/HomePage.jsx';
 import BookDetail from './pages/BookDetail.jsx';
+import HomePage from './pages/HomePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import RegisterPage from './pages/RegisterPage.jsx';
+import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
+import Navbar from './components/Navbar.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { ReadingListProvider } from './context/ReadingListContext.jsx';
 
 function NotFound() {
   return (
@@ -12,39 +18,27 @@ function NotFound() {
     </main>
   );
 }
-
 export default function App() {
   return (
-    <div className="app">
-      <header className="site-header">
-        <div className="site-header-inner">
-          <Link className="brand" to="/" aria-label="Library home">
-            <span className="brand-mark" aria-hidden="true">L</span>
-            <span className="brand-copy">
-              <strong>the library</strong>
-              <small>READ · EXPLORE · GROW</small>
-            </span>
-          </Link>
-          <nav className="site-nav" aria-label="Main navigation">
-            <Link to="/" className="nav-link">Browse books</Link>
-            <a className="nav-note" href="#catalog-footer">A little more curiosity</a>
-          </nav>
-        </div>
-      </header>
-
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/books/:id" element={<BookDetail />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-
-      <footer className="site-footer" id="catalog-footer">
-        <div className="site-footer-inner">
-          <span className="footer-brand">the library<span>.</span></span>
-          <p>A good book can take you somewhere new.</p>
-          <span className="footer-meta">LIBRARY CATALOG</span>
-        </div>
-      </footer>
-    </div>
+    <ReadingListProvider>
+      <div className="app">
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/books/:id" element={<BookDetail />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/booking" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        <footer className="site-footer" id="catalog-footer">
+          <div className="site-footer-inner">
+            <span className="footer-brand">the library<span>.</span></span>
+            <p>A good book can take you somewhere new.</p>
+            <span className="footer-meta">LIBRARY CATALOG</span>
+          </div>
+        </footer>
+      </div>
+    </ReadingListProvider>
   );
 }

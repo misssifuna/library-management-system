@@ -1,126 +1,208 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# GeekHub Library Management System — API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A backend API for managing a library's books, borrowing requests, study spaces and room bookings. Built with **NestJS**, **TypeScript**, **Prisma ORM** and **PostgreSQL**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+### Authentication and access control
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Patron registration and login.
+- Password hashing with bcrypt.
+- JWT-based authentication.
+- Role-based access control for Patrons and Librarians.
+- Public registration creates Patron accounts; Librarian accounts are provisioned through database seeding.
+
+### Book and genre management
+
+- Browse books and genres.
+- Retrieve book information, including associated genres.
+- Paginated book listings.
+
+### Borrowing management
+
+- Patrons can submit borrowing requests for one or more books.
+- Each book in a batch is tracked through its own borrowing request.
+- Librarians can approve or reject requests.
+- Librarians can mark borrowed books as returned.
+- Late-return fines are calculated automatically at KES 10 per day.
+- Fine calculation is separated into a reusable, unit-tested function.
+
+### Study space management
+
+- Create and manage library spaces.
+- Configure space capacity and descriptions.
+- Activate or deactivate spaces.
+- Authenticated users can view available spaces.
+
+### Booking management
+
+- Patrons can request bookings for library spaces.
+- Librarians can confirm or cancel bookings.
+- The API checks for overlapping confirmed bookings.
+- Adjacent bookings are allowed.
+- Invalid dates, past dates and invalid time ranges are rejected.
+- Conflicting booking requests return HTTP 409.
+
+## Technology stack
+
+- NestJS
+- TypeScript
+- PostgreSQL
+- Prisma ORM
+- JWT and Passport
+- bcrypt
+- Jest
 
 ## Project setup
 
-```bash
-$ npm install
-```
-
-## Compile and run the project
+### 1. Install dependencies
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### 2. Configure environment variables
+
+Create a `.env` file in the `api` directory.
+
+Configure the database connection and the librarian seed credentials:
+
+```env
+DATABASE_URL="your-postgresql-connection-string"
+
+LIBRARIAN_NAME="Library Administrator"
+LIBRARIAN_EMAIL="librarian@example.com"
+LIBRARIAN_PASSWORD="your-secure-password"
+```
+
+Also configure the JWT secret required by the authentication module.
+
+**Do not commit `.env` files or expose passwords, database credentials or JWT secrets.**
+
+### 3. Apply database migrations
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npx prisma migrate deploy
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 4. Generate the Prisma client
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npx prisma generate
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+### 5. Seed the database
 
 ```bash
-$ npx @nestjs/observe link
+npx prisma db seed
 ```
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+The seed process creates the initial genres, sample books and Librarian account.
 
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
+## Running the application
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+```bash
+# Development
+npm run start
 
-## Resources
+# Development with watch mode
+npm run start:dev
 
-Check out a few resources that may come in handy when working with NestJS:
+# Production
+npm run start:prod
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+The API runs on port `3000` by default.
 
-## Support
+## API endpoints
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+All protected endpoints require a JWT bearer token in the Authorization header.
 
-## Stay in touch
+### Authentication
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+| Method | Endpoint         | Access |
+| ------ | ---------------- | ------ |
+| POST   | `/auth/register` | Public |
+| POST   | `/auth/login`    | Public |
+
+### Borrowing
+
+| Method | Endpoint                            | Access    |
+| ------ | ----------------------------------- | --------- |
+| POST   | `/borrow-requests`                  | Patron    |
+| GET    | `/admin/borrow-requests`            | Librarian |
+| PATCH  | `/admin/borrow-requests/:id`        | Librarian |
+| PATCH  | `/admin/borrow-requests/:id/return` | Librarian |
+
+### Spaces
+
+| Method | Endpoint      | Access             |
+| ------ | ------------- | ------------------ |
+| GET    | `/spaces`     | Authenticated user |
+| POST   | `/spaces`     | Librarian          |
+| PATCH  | `/spaces/:id` | Librarian          |
+
+### Bookings
+
+| Method | Endpoint              | Access    |
+| ------ | --------------------- | --------- |
+| POST   | `/bookings`           | Patron    |
+| GET    | `/admin/bookings`     | Librarian |
+| PATCH  | `/admin/bookings/:id` | Librarian |
+
+### Books
+
+| Method | Endpoint     | Access    | Purpose                    |
+| ------ | ------------ | --------- | -------------------------- |
+| POST   | `/books`     | Librarian | Create a book              |
+| GET    | `/books`     | Public    | List books with pagination |
+| GET    | `/books/:id` | Public    | Retrieve a book            |
+| PATCH  | `/books/:id` | Librarian | Update a book              |
+| DELETE | `/books/:id` | Librarian | Delete a book              |
+
+### Genres
+
+| Method | Endpoint      | Access | Purpose          |
+| ------ | ------------- | ------ | ---------------- |
+| POST   | `/genres`     | Public | Create a genre   |
+| GET    | `/genres`     | Public | List genres      |
+| GET    | `/genres/:id` | Public | Retrieve a genre |
+| PATCH  | `/genres/:id` | Public | Update a genre   |
+| DELETE | `/genres/:id` | Public | Delete a genre   |
+
+## Business rules
+
+- New borrowing requests start with `PENDING` status.
+- Librarians control approval, rejection and return processing.
+- Due dates are supplied during approval.
+- Late fines are calculated using the number of days overdue and the configured daily rate.
+- New bookings start with `PENDING` status.
+- Only confirmed bookings block overlapping time slots.
+- A booking cannot be confirmed if it conflicts with another confirmed booking for the same space and date.
+- Only Librarians can administer borrowing requests, bookings and spaces.
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+npm test -- --runInBand
+```
+
+Run the production build:
+
+```bash
+npm run build
+```
+
+The project includes unit tests covering authentication, books, genres, borrowing requests, fine calculation, bookings and spaces.
+
+## Project status
+
+The core backend functionality has been implemented and tested.
+
+Online fine payment integration is not included in the current core implementation.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is developed as part of the GeekHub Library Management System.

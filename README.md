@@ -551,3 +551,52 @@ Potential future enhancements include:
 ## 14. License
 
 This project was developed as an educational Library Management System assignment.
+
+## 15. Patron-Facing React Catalog
+
+The repository also includes a Vite-powered React client in `client/`. It provides a responsive book catalog, live search, genre filtering, and individual book detail pages.
+
+### Client setup
+
+Open a second terminal from the repository root:
+
+```bash
+cd client
+npm install
+cp .env.example .env
+```
+
+Set the API base URL in `client/.env`:
+
+```dotenv
+VITE_API_URL=http://localhost:3000
+```
+
+Start the Vite development server:
+
+```bash
+npm run dev
+```
+
+Open the local URL printed by Vite (by default, `http://localhost:5173`). Make sure the NestJS API is running on the URL configured by `VITE_API_URL`.
+
+### Client features
+
+- `src/main.jsx` wraps the application in `BrowserRouter`.
+- `src/App.jsx` defines the catalog route (`/`) and book detail route (`/books/:id`).
+- `src/pages/HomePage.jsx` owns the shared search, genre and sort state.
+- `src/components/SearchBar.jsx` debounces search input for 350 ms and cleans up its timer.
+- `src/components/GenreFilter.jsx` loads available genres from `GET /genres`.
+- `src/components/BookGrid.jsx` requests `GET /books` with `genreId` and `search` query parameters, and provides loading, error, empty and skeleton states.
+- `src/components/BookCard.jsx` renders each book and links to its detail route using the book ID.
+- `src/pages/BookDetail.jsx` reads the route ID with `useParams()` and loads `GET /books/:id`.
+
+The client also includes a sort control for title or author. Sorting is performed in the browser on the fetched result set; the API remains responsible for genre filtering and search.
+
+Build the client for production with:
+
+```bash
+npm run build
+```
+
+The generated static assets are written to `client/dist/`.

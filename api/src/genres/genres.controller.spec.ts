@@ -1,12 +1,27 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { GenresController } from './genres.controller';
+import { GenresService } from './genres.service';
 
 describe('GenresController', () => {
   let controller: GenresController;
 
+  const genresServiceMock = {
+    create: jest.fn(),
+    findAll: jest.fn(),
+    findOne: jest.fn(),
+    update: jest.fn(),
+    remove: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [GenresController],
+      providers: [
+        {
+          provide: GenresService,
+          useValue: genresServiceMock,
+        },
+      ],
     }).compile();
 
     controller = module.get<GenresController>(GenresController);

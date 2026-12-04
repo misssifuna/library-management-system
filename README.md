@@ -18,6 +18,9 @@ Its main capabilities include:
 - Register patrons and authenticate users.
 - Protect catalog modifications using JWT authentication and role-based authorization.
 - Maintain relational integrity between books and genres.
+- Maintain a patron reading list in browser storage.
+- Register and authenticate patrons through the React client.
+- Gate the space-booking interface behind a login check.
 
 ## 2. Technology Stack
 
@@ -613,12 +616,19 @@ client/
 │   │   ├── BookCard.jsx
 │   │   ├── BookGrid.jsx
 │   │   ├── GenreFilter.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── ProtectedRoute.jsx
 │   │   └── SearchBar.jsx
+│   ├── context/
+│   │   └── ReadingListContext.jsx
 │   ├── lib/
 │   │   └── api.js
 │   ├── pages/
 │   │   ├── BookDetail.jsx
-│   │   └── HomePage.jsx
+│   │   ├── HomePage.jsx
+│   │   ├── LoginPage.jsx
+│   │   ├── RegisterPage.jsx
+│   │   └── SpaceBookingPage.jsx
 │   ├── App.jsx
 │   ├── main.jsx
 │   └── styles.css
@@ -638,6 +648,20 @@ npm run build
 Vite writes the production assets to `client/dist/`.
 
 The client uses the API's existing CORS configuration. For local development, run the API and client as separate processes. The development URLs are `http://localhost:3000` for the API and `http://localhost:5173` for the client.
+
+### Reading list, authentication and booking milestone
+
+The client now includes:
+
+- A Context + `useReducer` reading list with `ADD_BOOK`, `REMOVE_BOOK` and `CLEAR_LIST` actions.
+- Reading-list restoration from and persistence to browser `localStorage`.
+- Add/remove controls on book cards and a live reading-list count in the navigation bar.
+- Controlled login and registration forms connected to `POST /auth/login` and `POST /auth/register`.
+- JWT storage under `library_access_token` and user details under `library_user`.
+- A `ProtectedRoute` that redirects unauthenticated visitors to `/login` and preserves their intended destination.
+- A protected `/booking` route with a controlled space, date, start-time and end-time form.
+
+**Booking integration note:** the current NestJS API does not yet expose a space-booking or borrowing-request endpoint. The booking page validates its form locally and clearly reports that it has not submitted a reservation. A future backend milestone must implement server-side booking validation, availability/conflict checks and authorization before reservations can be persisted. Frontend route protection is not a substitute for backend guards.
 
 ### Catalog milestone verification
 

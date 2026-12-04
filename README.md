@@ -1,6 +1,6 @@
 # Library Management System
 
-A RESTful Library Management System built with **NestJS, TypeScript, Prisma ORM 7 and PostgreSQL**. The application provides catalog management, genre management, user authentication, JWT-based authorization, and book inventory tracking.
+A full-stack Library Management System with a **NestJS REST API** and a **React-based patron catalog**. The backend uses TypeScript, Prisma ORM 7 and PostgreSQL; the frontend uses React, Vite, React Router, Axios and Tailwind CSS. The application provides catalog and genre management, authentication, role-based authorization, book search, filtering and inventory tracking.
 
 **Repository:** [misssifuna/library-management-system](https://github.com/misssifuna/library-management-system)
 
@@ -24,6 +24,11 @@ Its main capabilities include:
 | Component                 | Technology                                       |
 | ------------------------- | ------------------------------------------------ |
 | Backend framework         | NestJS 12                                        |
+| Frontend framework        | React 19                                         |
+| Frontend build tool       | Vite 8                                           |
+| Client-side routing       | React Router 7                                   |
+| HTTP client               | Axios                                            |
+| Frontend styling          | Tailwind CSS 4 and custom responsive CSS         |
 | Programming language      | TypeScript                                       |
 | ORM                       | Prisma 7                                         |
 | Database                  | PostgreSQL                                       |
@@ -38,7 +43,7 @@ Its main capabilities include:
 
 ## 3. Application Architecture
 
-The backend is organized into feature modules.
+The application has two parts: the NestJS API in `api/` and the React patron-facing catalog in `client/`. The backend is organized into feature modules, while the client is organized around pages, reusable components and a shared API helper.
 
 ```text
 api/
@@ -516,6 +521,8 @@ The project was verified through:
 - Seven passing Jest tests.
 - Successful Prisma migration-status verification.
 - Manual HTTP testing against the Supabase PostgreSQL database.
+- React client production build completed successfully with `npm run build`.
+- Browser verification of catalog loading, book detail pages, author search, title/author sorting and genre filtering.
 - Genre and Book CRUD tests.
 - Search, filtering and pagination tests.
 - Request validation and error-handling tests.
@@ -554,11 +561,19 @@ This project was developed as an educational Library Management System assignmen
 
 ## 15. Patron-Facing React Catalog
 
-The repository also includes a Vite-powered React client in `client/`. It provides a responsive book catalog, live search, genre filtering, and individual book detail pages.
+The repository includes a React application in `client/`. It provides the patron-facing interface for browsing the library catalog and exploring individual book records.
+
+### Frontend technology
+
+- **React 19** for the user interface.
+- **Vite 8** for local development and production builds.
+- **React Router 7** for client-side navigation.
+- **Axios** for HTTP requests to the NestJS API.
+- **Tailwind CSS 4** through the Vite plugin, alongside custom responsive CSS.
 
 ### Client setup
 
-Open a second terminal from the repository root:
+Run these commands from the repository root:
 
 ```bash
 cd client
@@ -572,31 +587,66 @@ Set the API base URL in `client/.env`:
 VITE_API_URL=http://localhost:3000
 ```
 
-Start the Vite development server:
+Start the client:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite (by default, `http://localhost:5173`). Make sure the NestJS API is running on the URL configured by `VITE_API_URL`.
+Open the local URL printed by Vite (normally `http://localhost:5173`). Keep the NestJS API running in a separate terminal at the URL configured by `VITE_API_URL`.
 
-### Client features
+### Catalog features
 
-- `src/main.jsx` wraps the application in `BrowserRouter`.
-- `src/App.jsx` defines the catalog route (`/`) and book detail route (`/books/:id`).
-- `src/pages/HomePage.jsx` owns the shared search, genre and sort state.
-- `src/components/SearchBar.jsx` debounces search input for 350 ms and cleans up its timer.
-- `src/components/GenreFilter.jsx` loads available genres from `GET /genres`.
-- `src/components/BookGrid.jsx` requests `GET /books` with `genreId` and `search` query parameters, and provides loading, error, empty and skeleton states.
-- `src/components/BookCard.jsx` renders each book and links to its detail route using the book ID.
-- `src/pages/BookDetail.jsx` reads the route ID with `useParams()` and loads `GET /books/:id`.
+- **Catalog home (`/`):** displays books retrieved from `GET /books`.
+- **Book details (`/books/:id`):** loads an individual book using its route ID and `GET /books/:id`.
+- **Live search:** searches by book title and author, with a 350 ms debounce and timer cleanup.
+- **Genre filtering:** loads available genres from `GET /genres` and filters the catalog by genre.
+- **Sorting:** sorts the fetched results by title or author in the browser.
+- **Request states:** provides loading indicators and skeletons, error feedback with retry, and an empty-results message.
 
-The client also includes a sort control for title or author. Sorting is performed in the browser on the fetched result set; the API remains responsible for genre filtering and search.
+### Client structure
 
-Build the client for production with:
+```text
+client/
+├── src/
+│   ├── components/
+│   │   ├── BookCard.jsx
+│   │   ├── BookGrid.jsx
+│   │   ├── GenreFilter.jsx
+│   │   └── SearchBar.jsx
+│   ├── lib/
+│   │   └── api.js
+│   ├── pages/
+│   │   ├── BookDetail.jsx
+│   │   └── HomePage.jsx
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── styles.css
+├── .env.example
+├── package.json
+└── vite.config.js
+```
+
+### Production build
+
+From the `client/` directory, run:
 
 ```bash
 npm run build
 ```
 
-The generated static assets are written to `client/dist/`.
+Vite writes the production assets to `client/dist/`.
+
+The client uses the API's existing CORS configuration. For local development, run the API and client as separate processes. The development URLs are `http://localhost:3000` for the API and `http://localhost:5173` for the client.
+
+### Catalog milestone verification
+
+The catalog milestone was built and checked locally:
+
+- The production build completed successfully.
+- The book catalog loaded records from the API.
+- The genre list loaded and filtering returned the expected books.
+- Searching by author returned matching titles.
+- Sorting by title and author reordered the results.
+- Selecting a book opened its detail page and displayed its catalog information.
+

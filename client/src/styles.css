@@ -139,7 +139,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 .book-card:hover { transform: translateY(-4px); border-color: #c7dcd2; box-shadow: 0 14px 30px rgba(35,68,56,.09); }
-.book-card-link { display: block; height: 100%; }
+.book-card-link { display: block; }
 .book-cover {
   --cover-hue: 160;
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
